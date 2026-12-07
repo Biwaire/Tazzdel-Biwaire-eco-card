@@ -1,0 +1,56 @@
+// Construit dist/tazzdel-biwaire-eco-card.js à partir de la page Eco de tazzdel (src/tazzdel/*) et des modules de la carte (src/*.js).
+// Usage : node tools/build.mjs
+import fs from 'node:fs';
+const root = new URL('../', import.meta.url);
+const rd = p => fs.readFileSync(new URL(p, root), 'utf8');
+const pkg = JSON.parse(rd('package.json'));
+let js = rd('src/tazzdel/eco.js'), css = rd('src/tazzdel/eco.css'), body = rd('src/tazzdel/body.html');
+const fails = [];
+const patch = (a, b, label, optional) => { const n = js.split(a).length - 1; if (n === 1) js = js.replace(a, () => b); else if (!(optional && n === 0)) fails.push(label + ' : ' + n + ' occurrence(s)'); else console.warn('  (retouche sans objet dans cette version : ' + label + ')'); };
+const patchAll = (a, b, label) => { const n = js.split(a).length - 1; if (!n) fails.push(label + ' : 0 occurrence'); js = js.split(a).join(b); };
+
+// ── réglages : ceux de l'éditeur de la carte (window.__TZ_CFG), sinon les valeurs de tazzdel
+patch("const PCFG=(()=>{try{return window.parent!==window&&window.parent.__NAUT_CFG||null}catch(e){return null}})();", "const PCFG=window.__TZ_CFG||null;", 'réglages de la carte');
+patch("const T_ECS='sensor.ecs_temp',T_MAISON=PC('HOUSE_TEMP','sensor.sbht_3c0d96_0d96_temperature'),T_SALON='sensor.salon_t',T_CHAMBRE='sensor.chambre_t',T_EXT='sensor.ext_t';",
+  "const T_ECS=PC('T_ECS','sensor.ecs_temp'),T_MAISON=PC('HOUSE_TEMP','sensor.sbht_3c0d96_0d96_temperature'),T_SALON=PC('T_SALON','sensor.salon_t'),T_CHAMBRE=PC('T_CHAMBRE','sensor.chambre_t'),T_EXT=PC('T_EXT','sensor.ext_t');", 'températures');
+patch("const LEVIERS=[", "const LEVIERS=PC('LEVIERS',null)||[", 'manettes');
+patch("const PLUGS=[", "const PLUGS=PC('PLUGS',null)||[", 'prises');
+// seuils de surconsommation : ceux de la carte
+patch("const SEUIL_RESEAU=()=>{try{const f=window.parent.__getThr;", "const SEUIL_RESEAU=()=>{try{const f=window.__getThr;", 'seuil réseau');
+patch("const SEUIL_MAISON=()=>{try{const f=window.parent.__getThrH;", "const SEUIL_MAISON=()=>{try{const f=window.__getThrH;", 'seuil maison');
+// Home Assistant : celui de la carte
+patch("function getHass(){for(const w of [window.parent,window.top,window]){try{const e=w.document.querySelector('home-assistant');if(e&&e.hass&&e.hass.states)return e.hass}catch(_){}}return null}", "function getHass(){return window.getHass()}", 'Home Assistant');
+patch("setInterval(()=>{HASS=getHass()||HASS},5000);", "setInterval(()=>{HASS=getHass()||HASS},1000);", 'hass à jour');
+// mise à l'échelle : faite par la carte (la scène garde 1920 × 1080)
+patch("function fit(){SC=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${(innerWidth-1920*SC)/2}px,${(innerHeight-1080*SC)/2}px) scale(${SC})`;sizeFx()}", "function fit(){SC=window.__tzScale?window.__tzScale():1;sizeFx()}", 'échelle');
+// batteries : la carte fournit la puissance (charge / décharge, deux capteurs, inversion…)
+patch("UN.forEach((u,i)=>{const l=rd(u.lvl),p=rd(u.pw)", "UN.forEach((u,i)=>{const l=rd(u.lvl),p=u.pf?u.pf():rd(u.pw)", 'puissance batteries');
+// moins de 4 batteries : les cuves en trop restent « endormies » (vides, sans étiquette) et ne comptent pas comme absentes
+patch("function sleepTick(){UN.forEach((u,i)=>{", "function sleepTick(){UN.forEach((u,i)=>{if(u.none){SLEEP[i]=true;IDLE[i]=99;return}", 'cuves en trop');
+patch("if(l==null)miss.push(u.name+' niveau ('+u.lvl+')');if(p==null)miss.push(u.name+' puissance ('+u.pw+')')", "if(!u.none){if(l==null)miss.push(u.name+' niveau ('+u.lvl+')');if(p==null)miss.push(u.name+' puissance ('+u.pw+')')}", 'capteurs absents');
+patch("UN.forEach((u,i)=>{D.off[i]=!!worst([u.lvl,u.pw])});const n=D.off.filter(x=>x).length;STALE.kBat=n?(n===UN.length?", "UN.forEach((u,i)=>{D.off[i]=!u.none&&!!worst([u.lvl,u.pw])});const n=D.off.filter(x=>x).length;STALE.kBat=n?(n===UN.filter(u=>!u.none).length?", 'batteries hors ligne');
+patch("if(e>.55){const a=Math.min(1,(e-.55)/.35);cx.fillStyle='rgba(10,14,22,.9)'", "if(e>.55&&!UN[i].none){const a=Math.min(1,(e-.55)/.35);cx.fillStyle='rgba(10,14,22,.9)'", 'baie vide sans « VEILLE »');
+patch("const ns=SLEEP.slice(0,UN.length).filter(x=>x).length;", "const ns=SLEEP.slice(0,UN.length).filter((x,i)=>x&&!UN[i].none).length;", 'compte des batteries en veille');
+patch("const all=ns===UN.length;", "const all=ns===UN.filter(u=>!u.none).length;", 'toutes en veille');
+patch("$('#rings').innerHTML=UN.map((u,i)=>`<div class=\"rg\">", "$('#rings').innerHTML=UN.map((u,i)=>`<div class=\"rg\"${u.none?' style=\"display:none\"':''}>", 'anneaux du stockage');
+patch("$('#bDots').innerHTML=UN.map((_,i)=>`<i class=\"${i?'':'on'}\"></i>`).join('');", "$('#bDots').innerHTML=UN.map((u,i)=>`<i class=\"${i?'':'on'}\"${u.none?' style=\"display:none\"':''}></i>`).join('');", 'points des batteries');
+patch("const old=bIdx;bIdx=(n+sl.length)%sl.length;", "const old=bIdx,NB=UN.filter(u=>!u.none).length||1;bIdx=((n%NB)+NB)%NB;", 'défilement des batteries');
+// marque
+patchAll("batteries Zendure", "batteries '+__BRN+'", 'marque (titre stockage)');
+// TOUT ce qui reste après la vue : modules de la carte
+const mods = ['src/ecotiles.js', 'src/extras.js'].map(rd).join('\n');
+if (fails.length) { console.error('Retouches introuvables :\n - ' + fails.join('\n - ')); process.exit(1); }
+
+const rwCss = s => s.replace(/(^|[\s,>+~(}{\/])(html|body)(?=[\s.#:\[,{>+~)])/g, (_, p, t) => p + (t === 'html' ? '.tzhtml' : '.tzbody')).replace(/:root\b/g, '.tzhtml');
+// les textes « Zendure » écrits en dur dans le HTML
+body = body.replace(/<h3>Batteries Zendure/g, '<h3>Batteries <span class="tzBrN">Zendure</span>').replace(/Batteries Zendure, voir/g, 'Batteries, voir');
+
+const view = 'const TAZZ = {\nCSS: ' + JSON.stringify(rwCss(css)) + ',\nBODY: ' + JSON.stringify(body) + ',\n' +
+  'RUN: function (document, window, self, globalThis, parent, top, setTimeout, setInterval, clearTimeout, clearInterval, requestAnimationFrame, cancelAnimationFrame, location, addEventListener, removeEventListener, innerWidth, innerHeight, BRAND) {\n' +
+  "var __BRN=String((BRAND||{}).name==null?'Zendure':(BRAND||{}).name);\n" +
+  js + '\n' + mods + '\n}\n};\n';
+let card = rd('src/tazzdel-biwaire-eco-card.js').replace("'__VERSION__'", JSON.stringify('v' + pkg.version));
+const out = '/* tazzdel-biwaire-eco-card ' + pkg.version + ' · création : tazzdel · intégration en carte : Biwaire */\n' + view + card;
+fs.mkdirSync(new URL('dist/', root), { recursive: true });
+fs.writeFileSync(new URL('dist/tazzdel-biwaire-eco-card.js', root), out);
+console.log('OK : dist/tazzdel-biwaire-eco-card.js (' + Math.round(out.length / 1024) + ' Ko)');
