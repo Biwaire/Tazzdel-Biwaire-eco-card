@@ -8,7 +8,7 @@
   var KEY = 'ecoNoCards', on = false;
   try { on = localStorage.getItem(KEY) === '1'; } catch (e) { }
   var css = document.createElement('style');
-  css.textContent = '.tzbody.nocards .card.dc{display:none!important}';
+  css.textContent = '.tzbody.nocards .card.dc{display:none!important}.tzbody.nocards #patches .patch:not(.fx){opacity:0!important}';
   function set(v) { on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { } var b = document.body; if (b) b.classList.toggle('nocards', v); mark(); }
   function mark() {
     var n = document.getElementById('vmNone'), a = document.getElementById('vmOne'), t = document.getElementById('vmAll'); if (!n) return;

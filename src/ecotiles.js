@@ -38,7 +38,8 @@
   function sp(t) { return t.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
   function fK(v) { if (v == null || !isFinite(v)) return '—'; return (Math.abs(v) >= 100 ? sp(String(Math.round(v))) : (Math.round(v * 10) / 10).toFixed(1).replace('.', ',')) + ' kWh'; }
   function fE(v) { if (v == null || !isFinite(v)) return '—'; var p = v.toFixed(2).split('.'); return sp(p[0]) + ',' + p[1] + ' €'; }
-  function kwh(id) { var s = st(id), v = num(s); if (v == null) return null; var u = ((s.attributes || {}).unit_of_measurement || '').toLowerCase(); return u === 'wh' ? v / 1000 : u === 'mwh' ? v * 1000 : v; }
+  function kwh(id) { var s = st(id), v = num(s); if (v == null) return null; var u = ((s.attributes || {}).unit_of_measurement || '').toLowerCase(); if (u === 'w' || u === 'kw') return null; return u === 'wh' ? v / 1000 : u === 'mwh' ? v * 1000 : v; }
+  function isW(id) { var s = st(id); return !!s && /^k?w$/i.test((s.attributes || {}).unit_of_measurement || ''); }
   function pr(v) { v = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(v) ? null : v; }
   function ago(ms) { var m = Math.round(ms / 60000); if (m < 60) return 'il y a ' + Math.max(1, m) + ' min'; var h = Math.round(m / 60); if (h < 48) return 'il y a ' + h + ' h'; return 'il y a ' + Math.round(h / 24) + ' j'; }
   function fmt(id) {
@@ -108,7 +109,7 @@
       h += row('Revendu aujourd\'hui', fK(c.export ? kwh(c.export) : D.exp), c.export);
       if (c.hp) h += row('Heures pleines (jour)', fK(kwh(c.hp)), c.hp, fE((kwh(c.hp) || 0) * TARIF_HP));
       if (c.hc) h += row('Heures creuses (jour)', fK(kwh(c.hc)), c.hc, fE((kwh(c.hc) || 0) * TARIF_HC));
-      if (c.day) h += row('Consommation du jour (compteur)', fK(kwh(c.day)), c.day);
+      if (c.day) h += row('Consommation du jour (compteur)', isW(c.day) ? '<span style="color:#ffb36b">capteur en W, il faut un kWh</span>' : fK(kwh(c.day)), c.day);
       if (c.period) h += row('Période (compteur)', es(fmt(c.period)), c.period);
       return h + go('his', 'Historique');
     } },

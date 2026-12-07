@@ -37,6 +37,8 @@ patch("$('#bDots').innerHTML=UN.map((_,i)=>`<i class=\"${i?'':'on'}\"></i>`).joi
 patch("const old=bIdx;bIdx=(n+sl.length)%sl.length;", "const old=bIdx,NB=UN.filter(u=>!u.none).length||1;bIdx=((n%NB)+NB)%NB;", 'défilement des batteries');
 // plusieurs plages d'heures creuses (réglage HC_RANGES = [[début, fin], …] en heures décimales)
 patch("const isHC=h=>HC_DEBUT>HC_FIN?(h>=HC_DEBUT||h<HC_FIN):(h>=HC_DEBUT&&h<HC_FIN);", "const HC_R=PC('HC_RANGES',null);const isHC=h=>{const n=new Date(),x=(h===n.getHours()?h+n.getMinutes()/60:h);if(HC_R&&HC_R.length)return HC_R.some(([a,b])=>a>b?(x>=a||x<b):(x>=a&&x<b));return HC_DEBUT>HC_FIN?(x>=HC_DEBUT||x<HC_FIN):(x>=HC_DEBUT&&x<HC_FIN)};", 'plages heures creuses');
+// records : pas de « record battu » pour des valeurs minuscules (premiers jours)
+patch("if(!first&&old>0&&OPT.recs&&!REC2.today['c'+k])", "if(!first&&old>0&&v>=({pv:500,prod:1,exp:.5}[k]||0)&&OPT.recs&&!REC2.today['c'+k])", 'records minimum');
 // marque
 patchAll("batteries Zendure", "batteries '+__BRN+'", 'marque (titre stockage)');
 // TOUT ce qui reste après la vue : modules de la carte
