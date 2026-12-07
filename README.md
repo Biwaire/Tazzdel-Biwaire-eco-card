@@ -151,12 +151,18 @@ Bouton **☰ Une à une** (en haut à droite) → **Aucune** : les cartes (Éner
 
 ## Licence
 
-© 2026 **tazzdel** et **Biwaire**
+© 2026 **tazzdel** et **Biwaire** · [CC BY-NC-SA 4.0](LICENSE) (code, images et textes)
 
-- **Code** : [GPL-3.0](LICENSE). Vous pouvez l'utiliser, le modifier et le partager ; toute version modifiée que vous redistribuez doit rester libre, sous GPL-3.0, avec son code source et la mention des auteurs.
-- **Images** (décors, voiture, NOVA, aperçus) : [CC BY-NC 4.0](LICENSE-IMAGES.md). Partage et modification autorisés en citant tazzdel et Biwaire, **pas d'utilisation commerciale**.
-- Les marques (Zendure, Izypower / Isypower…) restent à leurs propriétaires. Projet communautaire non officiel, gratuit et sans but lucratif.
-- Aucune garantie : la carte est fournie telle quelle, chacun l'utilise sous sa propre responsabilité.
+- ✅ **Utiliser, modifier et repartager** gratuitement.
+- ✍️ **Citer tazzdel et Biwaire**, avec un lien vers ce dépôt, et **indiquer ce que vous avez modifié**.
+- 🔁 Une version modifiée doit rester sous **la même licence** (CC BY-NC-SA 4.0).
+- 🚫 **Pas de revente** ni d'usage commercial, sous aucune forme.
+- Les marques (Zendure, Izypower / Isypower…) restent à leurs propriétaires. Projet communautaire non officiel, gratuit et sans but lucratif, fait sur notre temps libre.
+- Aucune garantie : fourni tel quel, chacun l'utilise sous sa propre responsabilité.
+
+## Assistance
+
+Seule la **version officielle** de ce dépôt est suivie. Si vous avez modifié le code, vérifiez d'abord que le problème existe aussi avec la version officielle non modifiée avant de le signaler : les versions modifiées par d'autres ne sont pas prises en charge.
 
 ## Développement
 

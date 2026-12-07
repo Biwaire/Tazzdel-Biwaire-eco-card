@@ -61,7 +61,7 @@ const view = 'const TAZZ = {\nCSS: ' + JSON.stringify(rwCss(css)) + ',\nBODY: ' 
   "var __BRN=String((BRAND||{}).name==null?'Zendure':(BRAND||{}).name);\n" +
   mods + '\n' + js + '\n}\n};\n';
 let card = rd('src/tazzdel-biwaire-eco-card.js').replace("'__VERSION__'", JSON.stringify('v' + pkg.version));
-const out = '/* tazzdel-biwaire-eco-card ' + pkg.version + ' · création : tazzdel · intégration en carte : Biwaire\n   © 2026 tazzdel et Biwaire · code : GPL-3.0-or-later · images intégrées : CC BY-NC 4.0 (voir LICENSE et LICENSE-IMAGES.md) */\n' + view + card;
+const out = '/* tazzdel-biwaire-eco-card ' + pkg.version + ' · création : tazzdel · intégration en carte : Biwaire\n   © 2026 tazzdel et Biwaire · licence CC BY-NC-SA 4.0 (code et images) : pas de revente · voir LICENSE */\n' + view + card;
 fs.mkdirSync(new URL('dist/', root), { recursive: true });
 fs.writeFileSync(new URL('dist/tazzdel-biwaire-eco-card.js', root), out);
 console.log('OK : dist/tazzdel-biwaire-eco-card.js (' + Math.round(out.length / 1024) + ' Ko)');
