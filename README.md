@@ -157,4 +157,4 @@ Bouton **☰ Une à une** (en haut à droite) → **Aucune** : les cartes (Éner
 - `src/extras.js` : petits compléments.
 - `node tools/build.mjs` : applique les retouches à la page et produit `dist/tazzdel-biwaire-eco-card.js`.
 
-Publiez une release avec un tag du type `v1.1.1` pour que HACS propose la mise à jour.
+Publiez une release avec un tag du type `v1.1.4` pour que HACS propose la mise à jour.

@@ -39,6 +39,13 @@ patch("const old=bIdx;bIdx=(n+sl.length)%sl.length;", "const old=bIdx,NB=UN.filt
 patch("const isHC=h=>HC_DEBUT>HC_FIN?(h>=HC_DEBUT||h<HC_FIN):(h>=HC_DEBUT&&h<HC_FIN);", "const HC_R=PC('HC_RANGES',null);const isHC=h=>{const n=new Date(),x=(h===n.getHours()?h+n.getMinutes()/60:h);if(HC_R&&HC_R.length)return HC_R.some(([a,b])=>a>b?(x>=a||x<b):(x>=a&&x<b));return HC_DEBUT>HC_FIN?(x>=HC_DEBUT||x<HC_FIN):(x>=HC_DEBUT&&x<HC_FIN)};", 'plages heures creuses');
 // records : pas de « record battu » pour des valeurs minuscules (premiers jours)
 patch("if(!first&&old>0&&OPT.recs&&!REC2.today['c'+k])", "if(!first&&old>0&&v>=({pv:500,prod:1,exp:.5}[k]||0)&&OPT.recs&&!REC2.today['c'+k])", 'records minimum');
+// décor Néon : la voiture d'origine a été effacée de la photo ; en dessous de 100 % on voit sa trace (montant du pare-brise) → 100 % minimum
+patch("carS=function(){try{return (OPT.carSz&&OPT.carSz[OPT.decor])||(OPT.decor==='neon'?1:.85)}catch(e){return .85}};", "carS=function(){try{const v=(OPT.carSz&&OPT.carSz[OPT.decor])||(OPT.decor==='neon'?1:.85);return OPT.decor==='neon'?Math.max(1,v):v}catch(e){return .85}};", 'voiture néon 100 %');
+// voiture entière (toit et montant du pare-brise) : image refaite à partir de la photo complète, mêmes dimensions (778 × 281)
+{ const k = "const SPRSRC={carHome:'", i = js.indexOf(k); if (i < 0) fails.push('image voiture : introuvable');
+  else { const j = js.indexOf("'", i + k.length); js = js.slice(0, i + k.length) + 'data:image/webp;base64,' + fs.readFileSync(new URL('src/img/voiture.webp', root)).toString('base64') + js.slice(j); }
+  const r = '"carHome":{"x":463,"y":603,"w":778,"h":281,"rows":', a2 = js.indexOf(r); if (a2 < 0) fails.push('contour voiture : introuvable');
+  else { const end = js.indexOf('},"carGhost"', a2); js = js.slice(0, a2 + r.length) + rd('src/img/voiture-rows.json').trim() + js.slice(end); } }
 // marque
 patchAll("batteries Zendure", "batteries '+__BRN+'", 'marque (titre stockage)');
 // TOUT ce qui reste après la vue : modules de la carte
