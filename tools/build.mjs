@@ -35,6 +35,8 @@ patch("const all=ns===UN.length;", "const all=ns===UN.filter(u=>!u.none).length;
 patch("$('#rings').innerHTML=UN.map((u,i)=>`<div class=\"rg\">", "$('#rings').innerHTML=UN.map((u,i)=>`<div class=\"rg\"${u.none?' style=\"display:none\"':''}>", 'anneaux du stockage');
 patch("$('#bDots').innerHTML=UN.map((_,i)=>`<i class=\"${i?'':'on'}\"></i>`).join('');", "$('#bDots').innerHTML=UN.map((u,i)=>`<i class=\"${i?'':'on'}\"${u.none?' style=\"display:none\"':''}></i>`).join('');", 'points des batteries');
 patch("const old=bIdx;bIdx=(n+sl.length)%sl.length;", "const old=bIdx,NB=UN.filter(u=>!u.none).length||1;bIdx=((n%NB)+NB)%NB;", 'défilement des batteries');
+// plusieurs plages d'heures creuses (réglage HC_RANGES = [[début, fin], …] en heures décimales)
+patch("const isHC=h=>HC_DEBUT>HC_FIN?(h>=HC_DEBUT||h<HC_FIN):(h>=HC_DEBUT&&h<HC_FIN);", "const HC_R=PC('HC_RANGES',null);const isHC=h=>{const n=new Date(),x=(h===n.getHours()?h+n.getMinutes()/60:h);if(HC_R&&HC_R.length)return HC_R.some(([a,b])=>a>b?(x>=a||x<b):(x>=a&&x<b));return HC_DEBUT>HC_FIN?(x>=HC_DEBUT||x<HC_FIN):(x>=HC_DEBUT&&x<HC_FIN)};", 'plages heures creuses');
 // marque
 patchAll("batteries Zendure", "batteries '+__BRN+'", 'marque (titre stockage)');
 // TOUT ce qui reste après la vue : modules de la carte
@@ -48,7 +50,7 @@ body = body.replace(/<h3>Batteries Zendure/g, '<h3>Batteries <span class="tzBrN"
 const view = 'const TAZZ = {\nCSS: ' + JSON.stringify(rwCss(css)) + ',\nBODY: ' + JSON.stringify(body) + ',\n' +
   'RUN: function (document, window, self, globalThis, parent, top, setTimeout, setInterval, clearTimeout, clearInterval, requestAnimationFrame, cancelAnimationFrame, location, addEventListener, removeEventListener, innerWidth, innerHeight, BRAND) {\n' +
   "var __BRN=String((BRAND||{}).name==null?'Zendure':(BRAND||{}).name);\n" +
-  js + '\n' + mods + '\n}\n};\n';
+  mods + '\n' + js + '\n}\n};\n';
 let card = rd('src/tazzdel-biwaire-eco-card.js').replace("'__VERSION__'", JSON.stringify('v' + pkg.version));
 const out = '/* tazzdel-biwaire-eco-card ' + pkg.version + ' · création : tazzdel · intégration en carte : Biwaire */\n' + view + card;
 fs.mkdirSync(new URL('dist/', root), { recursive: true });

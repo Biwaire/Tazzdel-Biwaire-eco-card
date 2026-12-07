@@ -66,7 +66,7 @@ Laissés vides, ces capteurs sont trouvés tout seuls :
 | `heating` | Chauffage / PAC | `name`, `entity` (un ou plusieurs), `power`, `temperature`, `entities` |
 | `solar_info` | Tuile Solaire | `month`, `year`, `total`, `savings`, `price`, `entities` |
 | `grid_info` | Tuile Réseau | `day`, `hp`, `hc`, `cost`, `export`, `period`, `entities` |
-| `tariffs` | Tarifs et heures creuses | `hp`, `hc` (€/kWh), `hc_start`, `hc_end` (heures) |
+| `tariffs` | Tarifs et heures creuses | `hp`, `hc` (€/kWh), `hc_start`, `hc_end` (heures), ou `hc_ranges` pour plusieurs plages |
 | `plugs` | Prises et manettes | jusqu'à 4 `{ name, entity }` : manettes de la console et pilotage par NOVA |
 | `pv_max`, `co2` | Affichage et options | puissance maxi des panneaux (W), CO₂ du réseau (kg/kWh) |
 | `invert_grid`, `invert_bat` | Affichage et options | inverse le sens du réseau / de toutes les batteries |
@@ -120,7 +120,26 @@ heating:
 
 Avec l'ECS et le chauffage, le bandeau passe à 7 ou 8 tuiles et se resserre tout seul.
 
+## Heures creuses en plusieurs plages
+
+Dans « Tarifs et heures creuses », le champ **Plages d'heures creuses** accepte une ou plusieurs plages séparées par une virgule. Il remplace début / fin.
+
+```yaml
+tariffs:
+  hp: 0.176
+  hc: 0.1361
+  hc_ranges: "01:30-07:30, 12:30-14:30"
+```
+
+Formats acceptés : `23:00-07:00`, `23h-7h`, `1h30-7h30`. La période en cours (HP ou HC) s'affiche sur la tuile Réseau et sert au calcul du coût.
+
+## Cacher toutes les cartes
+
+Bouton **☰ Une à une** (en haut à droite) → **Aucune** : les cartes (Énergie du jour, Météo, Batteries…) disparaissent, il ne reste que la scène et les tuiles du haut. **Une à une** ou **Tout** les remet. Le choix est gardé sur l'appareil.
+
 ## Bon à savoir
+
+- Si la centrale rencontre une erreur, un petit bandeau rouge s'affiche en bas à gauche avec le message. Faites-en une capture pour la signaler (touchez-le pour le masquer).
 
 - Les réglages faits dans la centrale elle-même (menu de NOVA, luminosité, options) sont gardés dans le navigateur : chaque appareil a les siens.
 - Un changement de capteur, de batterie ou de tarif dans l'éditeur relance la centrale (une seconde environ). Les tuiles ECS, Chauffage, Solaire et Réseau se mettent à jour sans relance.
@@ -138,4 +157,4 @@ Avec l'ECS et le chauffage, le bandeau passe à 7 ou 8 tuiles et se resserre tou
 - `src/extras.js` : petits compléments.
 - `node tools/build.mjs` : applique les retouches à la page et produit `dist/tazzdel-biwaire-eco-card.js`.
 
-Publiez une release avec un tag du type `v1.0.0` pour que HACS propose la mise à jour.
+Publiez une release avec un tag du type `v1.1.0` pour que HACS propose la mise à jour.

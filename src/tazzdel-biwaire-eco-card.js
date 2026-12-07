@@ -41,6 +41,7 @@ class TazzdelEcoCard extends HTMLElement {
       .tzhtml,.tzbody{position:absolute;inset:0;margin:0;line-height:normal;letter-spacing:normal}
       .tzbody #stage{transform:scale(var(--s,.5))!important}
       .tzBrN{margin-left:.28em}
+      .tzerr{position:absolute;left:8px;bottom:8px;z-index:99999;max-width:70%;padding:6px 10px;border-radius:8px;background:rgba(120,10,20,.92);color:#fff;font:600 12px/1.3 Roboto,sans-serif;cursor:pointer;word-break:break-word}
       .tzmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font:700 16px Inter,Roboto,sans-serif;color:#9fc8ff}
       .fsb{position:absolute;right:10px;bottom:10px;z-index:99998;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(4,10,18,.66);border:1px solid rgba(127,212,255,.5);color:#cfeaff;font-size:18px}
       ha-card.tz.fs,ha-card.tz:fullscreen{position:fixed;inset:0;z-index:9999;width:100vw;height:100vh;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}
@@ -75,6 +76,9 @@ class TazzdelEcoCard extends HTMLElement {
     };
     const num = (v, d) => { v = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(v) ? v : d; };
     if (tr.hp != null) CFG.TARIF_HP = num(tr.hp, 0.2941); if (tr.hc != null) CFG.TARIF_HC = num(tr.hc, 0.2277);
+    const hr = String(tr.hc_ranges || '').split(/[,;]+/).map(x => x.trim().match(/^(\d{1,2})(?:[h:](\d{2})?)?\s*[-–à]+\s*(\d{1,2})(?:[h:](\d{2})?)?$/i)).filter(Boolean)
+      .map(m => [+m[1] + (+m[2] || 0) / 60, +m[3] + (+m[4] || 0) / 60]).filter(r => r[0] < 24.01 && r[1] < 24.01 && r[0] !== r[1]);
+    if (hr.length) CFG.HC_RANGES = hr;
     if (tr.hc_start != null) CFG.HC_DEBUT = num(tr.hc_start, 23); if (tr.hc_end != null) CFG.HC_FIN = num(tr.hc_end, 7);
     if (c.pv_max != null) CFG.PV_MAX = num(c.pv_max, 4000);
     if (c.co2 != null) CFG.CO2_KG_KWH = num(c.co2, 0.052);
@@ -105,7 +109,9 @@ class TazzdelEcoCard extends HTMLElement {
     const head = Dc.createElement('div'); head.className = 'zhead'; root.insertBefore(head, root.firstChild);
     const base = Dc.createElement('style'); base.textContent = T.CSS; head.appendChild(base);
     zb.innerHTML = T.BODY;
-    const fail = e => console.error('[tazzdel-biwaire-eco-card]', e);
+    // une erreur de la page : écrite dans la console et affichée en petit en bas de la carte (pour pouvoir la signaler)
+    const fail = e => { console.error('[tazzdel-biwaire-eco-card]', e); try { if (z.err) return; z.err = 1; const m = String((e && (e.stack || e.message)) || e).split('\n').slice(0, 2).join(' · ');
+      const d = Dc.createElement('div'); d.className = 'tzerr'; d.textContent = '⚠ ' + VERSION + ' · ' + m.slice(0, 260); d.title = 'Toucher pour masquer'; d.onclick = () => d.remove(); root.querySelector('.tzw').appendChild(d); } catch (x) {} };
     const sT = (fn, ms, ...a) => { const id = Wn.setTimeout(() => { z.timers.delete(id); if (z.dead) return; try { typeof fn === 'function' && fn(...a); } catch (e) { fail(e); } }, ms); z.timers.add(id); return id; };
     const sI = (fn, ms, ...a) => { const id = Wn.setInterval(() => { if (z.dead) return; try { typeof fn === 'function' && fn(...a); } catch (e) { fail(e); } }, ms); z.intervals.add(id); return id; };
     const cT = id => { z.timers.delete(id); Wn.clearTimeout(id); }, cI = id => { z.intervals.delete(id); Wn.clearInterval(id); };
@@ -190,7 +196,7 @@ const LBL = {
   weather: 'Météo', solcast: 'Prévisions Solcast (vides = automatiques)', today: 'Prévision du jour (kWh)', tomorrow: 'Prévision de demain (kWh)',
   temperatures: 'Températures', outdoor: 'Extérieur (vide = météo)', living: 'Salon', bedroom: 'Chambre', house: 'Maison',
   name: 'Nom', level: 'Niveau (%)', power: 'Puissance (W, un seul capteur)', power_in: 'Puissance de charge (W)', power_out: 'Puissance de décharge (W)', temperature: 'Température', capacity: 'Capacité utile (kWh)', invert: 'Charge/décharge inversée',
-  tariffs: 'Tarifs', hp: 'Prix HP (€/kWh)', hc: 'Prix HC (€/kWh)', hc_start: 'Début des heures creuses (h)', hc_end: 'Fin des heures creuses (h)',
+  tariffs: 'Tarifs', hp: 'Prix HP (€/kWh)', hc: 'Prix HC (€/kWh)', hc_start: 'Début des heures creuses (h)', hc_end: 'Fin des heures creuses (h)', hc_ranges: 'Plages d\'heures creuses (une ou plusieurs)',
   pv_max: 'Puissance maxi des panneaux (W)', co2: 'CO₂ du réseau (kg/kWh)', fullscreen_button: 'Bouton plein écran', invert_grid: 'Réseau inversé', invert_bat: 'Toutes les batteries inversées',
   wh_name: 'Nom de la tuile', wh_power: 'Puissance (W)', wh_temp: 'Température', wh_entities: 'Autres entités (affichées en touchant la tuile)',
   hp_name: 'Nom de la tuile', hp_entity: 'Thermostats / pompes à chaleur (un ou plusieurs)', hp_power: 'Puissance (W)', hp_temp: 'Température intérieure (facultatif)', hp_entities: 'Autres entités (affichées en touchant la tuile)',
@@ -208,7 +214,7 @@ const HELP = {
   level: 'Ex. : sensor.…_electric_level · sensor.…_pile_average', power: 'Un seul capteur pour charge et décharge. Ex. : sensor.…_bat_in_out · sensor.…_ac_input_and_output',
   power_in: 'Si deux capteurs séparés. Ex. : sensor.…_output_pack_power', power_out: 'Si deux capteurs séparés. Ex. : sensor.…_pack_input_power',
   temperature: 'Ex. : sensor.…_hyper_tmp · sensor.…_battery_temperature', capacity: 'Ex. 1,92 (SolarFlow 1600) · sert au niveau moyen et à l\'autonomie.', invert: 'À cocher si la charge s\'affiche comme une décharge.',
-  hp: 'Ex. 0,2941', hc: 'Ex. 0,2277', hc_start: 'Ex. 23', hc_end: 'Ex. 7', pv_max: 'Sert au « % du max » de la tuile Solaire. Ex. 4000', co2: 'Ex. 0,052 (France)',
+  hp: 'Ex. 0,2941', hc: 'Ex. 0,2277', hc_start: 'Ex. 23', hc_end: 'Ex. 7', hc_ranges: 'Remplace début / fin. Séparez les plages par une virgule. Ex. : 23:00-07:00 · ou 01:30-07:30, 12:30-14:30 · ou 2h-7h, 14h-17h', pv_max: 'Sert au « % du max » de la tuile Solaire. Ex. 4000', co2: 'Ex. 0,052 (France)',
   wh_power: 'Ex. : sensor.…_chauffe_eau_power · sensor.…_ballon_puissance', wh_temp: 'Ex. : sensor.…_ballon_temperature · water_heater.…',
   wh_entities: 'Ex. : petite chauffe, grande chauffe, dernière désinfection… La tuile apparaît dès qu\'une puissance ou une température est choisie.',
   hp_entity: 'Plusieurs thermostats = une seule tuile avec un choix de zone dans le panneau. climate.… : allumer, éteindre, consigne, mode, préréglage. switch.… : allumer / éteindre.',
@@ -248,7 +254,7 @@ const SCHEMA = [
       { name: 'gi_period', selector: { entity: { domain: ['sensor', 'binary_sensor', 'select', 'input_select', 'input_boolean'] } } }] },
     { name: 'gi_entities', selector: { entity: { multiple: true } } }] },
   { type: 'expandable', name: 'tariffs', title: 'Tarifs et heures creuses', icon: 'mdi:currency-eur', schema: [{ type: 'grid', name: '', schema: [{ name: 'hp', selector: EUR }, { name: 'hc', selector: EUR },
-    { name: 'hc_start', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }, { name: 'hc_end', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }] }] },
+    { name: 'hc_start', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }, { name: 'hc_end', selector: { number: { min: 0, max: 23, step: 1, mode: 'box' } } }] }, { name: 'hc_ranges', selector: { text: {} } }] },
   { type: 'expandable', name: '', flatten: true, title: 'Prises et manettes (4 maximum)', icon: 'mdi:power-socket-eu', schema: [1, 2, 3, 4].map(plug) },
   { type: 'expandable', name: '', flatten: true, title: 'Affichage et options', icon: 'mdi:tune', schema: [
     { type: 'grid', name: '', schema: [{ name: 'pv_max', selector: { number: { min: 100, max: 40000, step: 100, mode: 'box', unit_of_measurement: 'W' } } }, { name: 'co2', selector: { number: { min: 0, max: 1, step: 0.001, mode: 'box', unit_of_measurement: 'kg/kWh' } } }] },
