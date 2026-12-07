@@ -12,16 +12,33 @@ Création : **tazzdel** · Intégration en carte, corrections et ajout d'options
 
 ## Installation
 
-**Avec HACS**
+### Home Assistant 2026.11 et plus récent : Marketplace (recommandé)
 
-1. HACS → menu ⋮ → **Dépôts personnalisés**.
-2. Ajoutez `https://github.com/Biwaire/Tazzdel-Biwaire-eco-card`, catégorie **Tableau de bord** (Dashboard).
-3. Installez **Tazzdel-Biwaire Eco Card**, puis rechargez la page (videz le cache si besoin).
+Depuis la version 2026.11, HACS est intégré à Home Assistant sous le nom **Marketplace**. Si vous aviez déjà installé la carte avec HACS, elle a été reprise automatiquement : rien à refaire.
 
-**À la main**
+1. **Paramètres › Marketplace** (la première fois, acceptez l'avertissement).
+2. Bouton **Ajouter depuis un lien** (*Add from link*) et collez `https://github.com/Biwaire/Tazzdel-Biwaire-eco-card`.
+   Home Assistant demande d'associer un compte GitHub (un code à saisir sur github.com) : c'est obligatoire pour les dépôts ajoutés à la main, et en lecture seule.
+3. Installez **Tazzdel-Biwaire Eco Card** : la ressource est ajoutée toute seule.
+4. Rechargez la page du navigateur (Ctrl + F5 sur ordinateur).
 
-1. Copiez `dist/tazzdel-biwaire-eco-card.js` dans `config/www/`.
-2. Paramètres → Tableaux de bord → ⋮ → **Ressources** → ajoutez `/local/tazzdel-biwaire-eco-card.js` (type : module JavaScript).
+Les mises à jour arrivent ensuite dans le Marketplace, comme pour les autres cartes.
+
+### Avant 2026.11 : avec HACS
+
+1. Ouvrez **HACS** dans Home Assistant.
+2. Menu **⋮** (en haut à droite) › **Dépôts personnalisés**.
+3. Collez `https://github.com/Biwaire/Tazzdel-Biwaire-eco-card`, choisissez le type **Tableau de bord** (*Dashboard*), puis **Ajouter**.
+4. Cherchez **Tazzdel-Biwaire Eco Card**, ouvrez-la, puis **Télécharger**.
+5. Rechargez la page du navigateur (Ctrl + F5 sur ordinateur).
+
+### Installation manuelle
+
+1. Téléchargez `dist/tazzdel-biwaire-eco-card.js` et copiez-le dans `/config/www/`.
+2. **Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter** : URL `/local/tazzdel-biwaire-eco-card.js?v=1`, type **Module JavaScript**.
+3. Rechargez la page. Après chaque mise à jour, passez à `?v=2`, `?v=3`…
+
+> 💡 **Beaucoup d'options :** tout est réglable dans l'éditeur visuel, et ce qui ne vous intéresse pas peut être laissé vide ou désactivé (tuiles ECS et Chauffage, prises, cartes affichées via le menu ☰ → « Aucune »…).
 
 ## Utilisation
 
