@@ -1,6 +1,6 @@
 {
   "name": "tazzdel-biwaire-eco-card",
-  "version": "1.1.5",
+  "version": "2.0.0",
   "description": "Le tableau de bord Eco de tazzdel en carte Lovelace pour Home Assistant",
   "type": "module",
   "scripts": { "build": "node tools/build.mjs" },

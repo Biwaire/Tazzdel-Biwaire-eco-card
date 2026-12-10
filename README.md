@@ -1,6 +1,6 @@
 # Tazzdel-Biwaire Eco Card
 
-Le tableau de bord **Eco · Centrale énergétique** de **tazzdel**, en carte Lovelace pour Home Assistant (version 49 de tazzdel) : le réacteur animé et vivant, les batteries dans leurs cuves, la voiture, la météo, les prévisions Solcast, le robot NOVA, l'historique et la semaine.
+Le tableau de bord **Eco · Centrale énergétique** de **tazzdel**, en carte Lovelace pour Home Assistant (version 89 de tazzdel) : **trois vues** (Réacteur, Robots, Robots huile), le réacteur animé et vivant, les batteries dans leurs cuves, la voiture, la météo, les prévisions Solcast, le robot NOVA, l'historique et la semaine.
 
 Création : **tazzdel** · Intégration en carte, corrections et ajout d'options : **Biwaire**. Projet communautaire non officiel.
 
@@ -9,6 +9,8 @@ Création : **tazzdel** · Intégration en carte, corrections et ajout d'options
 ![Tuile chauffage avec plusieurs zones](https://raw.githubusercontent.com/Biwaire/Tazzdel-Biwaire-eco-card/main/images/chauffage.jpg)
 
 ![Stockage](https://raw.githubusercontent.com/Biwaire/Tazzdel-Biwaire-eco-card/main/images/stockage.jpg)
+
+![Vue Robots](https://raw.githubusercontent.com/Biwaire/Tazzdel-Biwaire-eco-card/main/images/robots.jpg)
 
 ## Installation
 
@@ -50,6 +52,18 @@ brand: zendure        # zendure, izypower, isypower ou neutre
 ```
 
 La carte est prévue en pleine largeur (vue « Panneau » ou section pleine largeur). Le bouton ⛶ en bas à droite la passe en plein écran.
+
+## Les trois vues
+
+Pour changer de vue : les **flèches ‹ › sur les côtés** (le nom de la vue est écrit dessous), ou le bouton **« Vues ▾ »** en bas à droite, qui ouvre la liste des trois vues :
+
+- **Réacteur** : la salle du réacteur, les batteries dans leurs cuves, NOVA et la voiture ;
+- **Robots** : chaque batterie est un robot dans sa cabine, avec la voiture ou la voiture volante ;
+- **Robots huile** : la même salle, avec une voiture en métal liquide.
+
+Les trois vues utilisent **les mêmes capteurs**, ceux de l'éditeur de la carte. Avec moins de 4 batteries, les cabines et les cuves en trop restent vides, sans étiquette.
+
+Le menu ☰ de la centrale règle le reste : affichage, NOVA, batteries, appareils, alertes et son, statistiques et jeux, tarifs (heures creuses, Tempo). Ces réglages sont gardés sur chaque appareil.
 
 ## Marque
 
@@ -159,6 +173,7 @@ Bouton **☰ Une à une** (en haut à droite) → **Aucune** : les cartes (Éner
 - Si la centrale rencontre une erreur, un petit bandeau rouge s'affiche en bas à gauche avec le message. Faites-en une capture pour la signaler (touchez-le pour le masquer).
 
 - Les réglages faits dans la centrale elle-même (menu de NOVA, luminosité, options) sont gardés dans le navigateur : chaque appareil a les siens.
+- La carte pèse environ 7 Mo (images des trois vues comprises) : le premier chargement peut prendre quelques secondes sur une tablette.
 - Un changement de capteur, de batterie ou de tarif dans l'éditeur relance la centrale (une seconde environ). Les tuiles ECS, Chauffage, Solaire et Réseau se mettent à jour sans relance.
 
 ## Crédits
@@ -187,6 +202,8 @@ Seule la **version officielle** de ce dépôt est suivie. Si vous avez modifié 
 - `src/tazzdel-biwaire-eco-card.js` : la carte (Home Assistant, échelle, réglages, éditeur visuel).
 - `src/ecotiles.js` : flèches ▾, panneaux d'infos, tuiles ECS et Chauffage.
 - `src/extras.js` : petits compléments.
+- `src/robots.js` : donne les capteurs de la carte aux vues Robots (page de tazzdel dans un iframe).
+- `src/vuenav.js` : flèches sur les côtés et bouton « Vues » pour changer de vue.
 - `node tools/build.mjs` : applique les retouches à la page et produit `dist/tazzdel-biwaire-eco-card.js`.
 
-Publiez une release avec un tag du type `v1.1.5` pour que HACS propose la mise à jour.
+Publiez une release avec un tag du type `v2.0.0` pour que HACS propose la mise à jour.
