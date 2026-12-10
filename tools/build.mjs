@@ -11,8 +11,10 @@ const patchAll = (a, b, label) => { const n = js.split(a).length - 1; if (!n) fa
 
 // ── réglages : ceux de l'éditeur de la carte (window.__TZ_CFG), sinon les valeurs de tazzdel
 patch("const PCFG=(()=>{try{return window.parent!==window&&window.parent.__NAUT_CFG||null}catch(e){return null}})();", "const PCFG=window.__TZ_CFG||null;", 'réglages de la carte');
-patch("const T_ECS='sensor.ecs_temp',T_MAISON=PC('HOUSE_TEMP','sensor.sbht_3c0d96_0d96_temperature'),T_SALON='sensor.salon_t',T_CHAMBRE='sensor.chambre_t',T_EXT='sensor.ext_t';",
-  "const T_ECS=PC('T_ECS','sensor.ecs_temp'),T_MAISON=PC('HOUSE_TEMP','sensor.sbht_3c0d96_0d96_temperature'),T_SALON=PC('T_SALON','sensor.salon_t'),T_CHAMBRE=PC('T_CHAMBRE','sensor.chambre_t'),T_EXT=PC('T_EXT','sensor.ext_t');", 'températures');
+// températures : le capteur « maison » par défaut change selon les versions de tazzdel → on remplace la ligne quelle qu'elle soit
+{ const re = /const T_ECS='sensor\.ecs_temp',T_MAISON=PC\('HOUSE_TEMP','([^']+)'\),T_SALON='sensor\.salon_t',T_CHAMBRE='sensor\.chambre_t',T_EXT='sensor\.ext_t';/;
+  const m = js.match(re); if (!m) fails.push('températures : introuvable');
+  else js = js.replace(re, () => "const T_ECS=PC('T_ECS','sensor.ecs_temp'),T_MAISON=PC('HOUSE_TEMP','" + m[1] + "'),T_SALON=PC('T_SALON','sensor.salon_t'),T_CHAMBRE=PC('T_CHAMBRE','sensor.chambre_t'),T_EXT=PC('T_EXT','sensor.ext_t');"); }
 patch("const LEVIERS=[", "const LEVIERS=PC('LEVIERS',null)||[", 'manettes');
 patch("const PLUGS=[", "const PLUGS=PC('PLUGS',null)||[", 'prises');
 // seuils de surconsommation : ceux de la carte
@@ -36,7 +38,12 @@ patch("$('#rings').innerHTML=UN.map((u,i)=>`<div class=\"rg\">", "$('#rings').in
 patch("$('#bDots').innerHTML=UN.map((_,i)=>`<i class=\"${i?'':'on'}\"></i>`).join('');", "$('#bDots').innerHTML=UN.map((u,i)=>`<i class=\"${i?'':'on'}\"${u.none?' style=\"display:none\"':''}></i>`).join('');", 'points des batteries');
 patch("const old=bIdx;bIdx=(n+sl.length)%sl.length;", "const old=bIdx,NB=UN.filter(u=>!u.none).length||1;bIdx=((n%NB)+NB)%NB;", 'défilement des batteries');
 // plusieurs plages d'heures creuses (réglage HC_RANGES = [[début, fin], …] en heures décimales)
-patch("const isHC=h=>HC_DEBUT>HC_FIN?(h>=HC_DEBUT||h<HC_FIN):(h>=HC_DEBUT&&h<HC_FIN);", "const HC_R=PC('HC_RANGES',null);const isHC=h=>{const n=new Date(),x=(h===n.getHours()?h+n.getMinutes()/60:h);if(HC_R&&HC_R.length)return HC_R.some(([a,b])=>a>b?(x>=a||x<b):(x>=a&&x<b));return HC_DEBUT>HC_FIN?(x>=HC_DEBUT||x<HC_FIN):(x>=HC_DEBUT&&x<HC_FIN)};", 'plages heures creuses');
+// plusieurs plages d'heures creuses (réglage HC_RANGES = [[début, fin], …] en heures décimales)
+// anciennes pages : isHC fixe → on le remplace ; pages récentes (tarifs réglables dans le menu) : les plages de la carte deviennent les plages par défaut
+if (js.includes("const isHC=h=>HC_DEBUT>HC_FIN?(h>=HC_DEBUT||h<HC_FIN):(h>=HC_DEBUT&&h<HC_FIN);"))
+  patch("const isHC=h=>HC_DEBUT>HC_FIN?(h>=HC_DEBUT||h<HC_FIN):(h>=HC_DEBUT&&h<HC_FIN);", "const HC_R=PC('HC_RANGES',null);const isHC=h=>{const n=new Date(),x=(h===n.getHours()?h+n.getMinutes()/60:h);if(HC_R&&HC_R.length)return HC_R.some(([a,b])=>a>b?(x>=a||x<b):(x>=a&&x<b));return HC_DEBUT>HC_FIN?(x>=HC_DEBUT||x<HC_FIN):(x>=HC_DEBUT&&x<HC_FIN)};", 'plages heures creuses');
+else patch("plages:String(HC_DEBUT).padStart(2,'0')+':00-'+String(HC_FIN).padStart(2,'0')+':00',",
+  "plages:(()=>{const R=PC('HC_RANGES',null),f=x=>String(Math.floor(x)).padStart(2,'0')+':'+String(Math.round((x%1)*60)).padStart(2,'0');return R&&R.length?R.map(([a,b])=>f(a)+'-'+f(b)).join(','):String(HC_DEBUT).padStart(2,'0')+':00-'+String(HC_FIN).padStart(2,'0')+':00'})(),", 'plages heures creuses (tarifs)');
 // records : pas de « record battu » pour des valeurs minuscules (premiers jours)
 patch("if(!first&&old>0&&OPT.recs&&!REC2.today['c'+k])", "if(!first&&old>0&&v>=({pv:500,prod:1,exp:.5}[k]||0)&&OPT.recs&&!REC2.today['c'+k])", 'records minimum');
 // décor Néon : la voiture d'origine a été effacée de la photo ; en dessous de 100 % on voit sa trace (montant du pare-brise) → 100 % minimum
@@ -46,10 +53,15 @@ patch("carS=function(){try{return (OPT.carSz&&OPT.carSz[OPT.decor])||(OPT.decor=
   else { const j = js.indexOf("'", i + k.length); js = js.slice(0, i + k.length) + 'data:image/webp;base64,' + fs.readFileSync(new URL('src/img/voiture.webp', root)).toString('base64') + js.slice(j); }
   const r = '"carHome":{"x":463,"y":603,"w":778,"h":281,"rows":', a2 = js.indexOf(r); if (a2 < 0) fails.push('contour voiture : introuvable');
   else { const end = js.indexOf('},"carGhost"', a2); js = js.slice(0, a2 + r.length) + rd('src/img/voiture-rows.json').trim() + js.slice(end); } }
+// vues Robots : la page des robots (iframe) reçoit les capteurs de la carte (src/robots.js)
+patch("let h=new TextDecoder('utf-8').decode(u);", "let h=new TextDecoder('utf-8').decode(u);h=__rbCard(h);", 'robots : capteurs de la carte');
+// changement de vue : flèches sur les côtés et bouton « Vues » à la place du bouton à appui long (src/vuenav.js)
+patch("b.classList.toggle('rb',on);vueSync()}", "b.classList.toggle('rb',on);vueSync();try{__vnSync()}catch(e){}}", 'vues : synchro');
+patch("setVue(OPT.vue);\n/* ===== V87", "setVue(OPT.vue);try{__vueNav()}catch(e){console.warn(e)}\n/* ===== V87", 'vues : flèches');
 // marque
 patchAll("batteries Zendure", "batteries '+__BRN+'", 'marque (titre stockage)');
 // TOUT ce qui reste après la vue : modules de la carte
-const mods = ['src/ecotiles.js', 'src/extras.js'].map(rd).join('\n');
+const mods = ['src/ecotiles.js', 'src/extras.js', 'src/robots.js', 'src/vuenav.js'].map(rd).join('\n');
 if (fails.length) { console.error('Retouches introuvables :\n - ' + fails.join('\n - ')); process.exit(1); }
 
 const rwCss = s => s.replace(/(^|[\s,>+~(}{\/])(html|body)(?=[\s.#:\[,{>+~)])/g, (_, p, t) => p + (t === 'html' ? '.tzhtml' : '.tzbody')).replace(/:root\b/g, '.tzhtml');
