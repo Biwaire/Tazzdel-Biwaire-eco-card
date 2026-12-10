@@ -51,7 +51,7 @@ class TazzdelEcoCard extends HTMLElement {
     const card = this._card = r.querySelector('ha-card'), box = r.querySelector('.tzw');
     r.getElementById('tzfs').style.display = this._c.fullscreen_button === false ? 'none' : '';
     const z = this._tz = { dead: false, timers: new Set(), intervals: new Set(), rafs: new Set(), listeners: [], own: Object.create(null), sc: .5 };
-    const fit = () => { const w = box.clientWidth; if (!w) return; z.sc = w / 1920; box.style.setProperty('--s', z.sc.toFixed(5)); try { z.own.__tzFit && z.own.__tzFit(); } catch (e) {} };
+    const fit = () => { const w = box.clientWidth; if (!w) return; z.sc = w / 1920; box.style.setProperty('--s', z.sc.toFixed(5)); const fb = r.getElementById('tzfs'); if (fb) fb.style.bottom = Math.round(10 + 72 * z.sc) + 'px';   /* au-dessus du bouton des vues (Réacteur / Robots) */ try { z.own.__tzFit && z.own.__tzFit(); } catch (e) {} };
     z.ro = new ResizeObserver(fit); z.ro.observe(box); fit();
     r.getElementById('tzfs').onclick = e => {
       e.stopPropagation(); const d = document, cur = d.fullscreenElement || d.webkitFullscreenElement;
@@ -87,6 +87,12 @@ class TazzdelEcoCard extends HTMLElement {
     CFG.NB = CFG.UN.length;   // la scène a 4 cuves : celles en trop restent vides
     while (CFG.UN.length < 4) CFG.UN.push({ name: '', sh: '', lvl: '', pw: '', tmp: '', pf: () => 0, none: true });
     CFG.BAT_KWH = bats.map(b => num(b.capacity, 1.92));
+    // vues Robots / Robots huile (page à part de tazzdel) : mêmes capteurs que la carte
+    const rbU = bats.map((b, i) => ({ name: b.name || 'Batterie ' + (i + 1), lvl: b.level || '', pw: b.power || '', pin: b.power_in || '', pout: b.power_out || '', inv: !!b.invert, tmp: b.temperature || '', kwh: num(b.capacity, 1.92) }));
+    while (rbU.length < 4) rbU.push({ name: '', lvl: '', pw: '', tmp: '', kwh: 0, none: true });
+    const ws = (wh.entities || []).map(x => (x && x.entity) || x).find(x => /^(switch|input_boolean)\./.test(String(x || ''))) || '';
+    CFG.RB = { units: rbU, pv: CFG.E.pv, grid: CFG.E.grid, ev: CFG.E.ev, evSoc: CFG.E.evSoc, lock: e.ev_lock || '', ecsSw: ws, ecsP: wh.power || '', weather: CFG.WEATHER,
+      text: t.outdoor || '', invBat: !!c.invert_bat, invGrid: !!c.invert_grid, pvMax: num(c.pv_max, 4000) };
     const pl = (c.plugs || []).filter(p => p && p.entity).slice(0, 4), POS = [[227, 595], [183, 632], [363, 532], [415, 530]];
     CFG.PLUGS = pl.map(p => [p.name || this._fname(p.entity), p.entity]);
     CFG.LEVIERS = POS.map((xy, i) => [pl[i] ? String(pl[i].name || this._fname(pl[i].entity)).toUpperCase().slice(0, 10) : '', pl[i] ? pl[i].entity : '', xy[0], xy[1]]);
